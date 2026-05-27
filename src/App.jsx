@@ -12,6 +12,27 @@ const GOOGLE_SHEETS_CSV_URL = "https://docs.google.com/spreadsheets/d/1S1Jc7uMgw
 const WHATSAPP_NUMBER = "5491100000000";
 // ==========================================
 
+// Imágenes locales disponibles en /imagnes/
+// primary: imagen principal (-1), secondary: imagen hover (-2)
+const LOCAL_IMAGES = {
+  "Placa Blanco Gold":         { primary: "/imagnes/Placa Blanco Gold-1.jpeg",         secondary: "/imagnes/Placa Blanco Gold -2.jpeg" },
+  "Wall Panel Gris Curvo":     { primary: "/imagnes/Wall Panel Gris Curvo -1.jpeg",     secondary: "/imagnes/Wall Panel Gris Curvo -2.jpeg" },
+  "Wall Panel Madera y Negro": { primary: "/imagnes/Wall Panel Madera y Negro -1.jpeg", secondary: "/imagnes/Wall Panel Madera y Negro-2.jpeg" },
+  "Wall Panel Madera":         { primary: "/imagnes/Wall Panel Madera -1.jpeg",         secondary: "/imagnes/Wall Panel Madera -2.jpeg" },
+  "Wall Panel Negro":          { primary: "/imagnes/Wall Panel Negro -1.jpeg",          secondary: null },
+};
+
+// Devuelve { primary, secondary } o null si no hay coincidencia.
+function getLocalImage(productName) {
+  if (!productName) return null;
+  const nameLower = productName.toLowerCase().trim();
+  // Ordenado de más específico a menos para evitar match incorrecto
+  for (const [key, imgs] of Object.entries(LOCAL_IMAGES)) {
+    if (nameLower.includes(key.toLowerCase())) return imgs;
+  }
+  return null;
+}
+
 function App() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -19,6 +40,10 @@ function App() {
   
   const [cart, setCart] = useState([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
+
+  // Modal de detalle de producto
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [modalImgIndex, setModalImgIndex] = useState(0);
 
   // Estados para búsqueda y filtrado de categorías
   const [searchQuery, setSearchQuery] = useState("");
@@ -33,6 +58,19 @@ function App() {
       minimumFractionDigits: 0,
       maximumFractionDigits: 2
     }).format(price);
+  };
+
+  // Cerrar modal con tecla Escape
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') setSelectedProduct(null); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  // Abrir modal
+  const openModal = (product) => {
+    setSelectedProduct(product);
+    setModalImgIndex(0);
   };
 
   // Fetch Data from Google Sheets
@@ -91,8 +129,12 @@ function App() {
               }
             }
             
-            // Use placeholder if image is invalid
-            const finalImg = (img && img.startsWith("http")) ? img : "https://via.placeholder.com/400x400/1a1a2e/ffffff?text=Sin+Imagen";
+            // Use local image or placeholder if image URL is invalid
+            const localImgs = getLocalImage(name);
+            const finalImg = (img && img.startsWith("http"))
+              ? img
+              : (localImgs ? localImgs.primary : "https://via.placeholder.com/400x400/1a1a2e/ffffff?text=Sin+Imagen");
+            const hoverImg = localImgs ? localImgs.secondary : null;
             
             return {
               id: index,
@@ -100,6 +142,7 @@ function App() {
               description: desc,
               price: parseFloat(priceVal) || 0,
               image: finalImg,
+              hoverImage: hoverImg,
               category: category
             };
           });
@@ -114,16 +157,17 @@ function App() {
   }, []);
 
   // Cart Functions
-  const addToCart = (product) => {
+  const addToCart = (product, closeModal = false) => {
     setCart(prev => {
       const existing = prev.find(item => item.id === product.id);
       if (existing) {
-        return prev.map(item => 
+        return prev.map(item =>
           item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item
         );
       }
       return [...prev, { ...product, quantity: 1 }];
     });
+    if (closeModal) setSelectedProduct(null);
     setIsCartOpen(true);
   };
 
@@ -265,22 +309,23 @@ function App() {
         {!loading && !error && filteredProducts.length > 0 && (
           <div className="grid">
             {filteredProducts.map(product => (
-              <div key={product.id} className="product-card">
+              <div key={product.id} className="product-card" onClick={() => openModal(product)}>
                 <div className="product-image-container">
                   <img src={product.image} alt={product.name} className="product-image" />
+                  {product.hoverImage && (
+                    <img src={product.hoverImage} alt={`${product.name} - vista 2`} className="product-image product-image-hover" />
+                  )}
                   <span className="product-category-badge">{product.category}</span>
+                  <div className="card-view-hint">Ver detalle</div>
                 </div>
                 <div className="product-content">
                   <h3 className="product-title">{product.name}</h3>
                   <p className="product-desc" style={{ whiteSpace: 'pre-line' }}>
                     {product.description}
                   </p>
-                  
                   <div className="product-footer">
-                    <span className="product-price">
-                      {formatARS(product.price)}
-                    </span>
-                    <button className="add-btn" onClick={() => addToCart(product)}>
+                    <span className="product-price">{formatARS(product.price)}</span>
+                    <button className="add-btn" onClick={(e) => { e.stopPropagation(); addToCart(product); }}>
                       Agregar
                     </button>
                   </div>
@@ -367,6 +412,64 @@ function App() {
           </button>
         </div>
       </div>
+
+      {/* Modal de detalle de producto */}
+      {selectedProduct && (() => {
+        const imgs = [selectedProduct.image, selectedProduct.hoverImage].filter(Boolean);
+        return (
+          <div className="modal-overlay" onClick={() => setSelectedProduct(null)}>
+            <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
+              <button className="modal-close-btn" onClick={() => setSelectedProduct(null)}>×</button>
+
+              {/* Galería */}
+              <div className="modal-gallery">
+                <div className="modal-main-img-wrap">
+                  <img
+                    src={imgs[modalImgIndex]}
+                    alt={selectedProduct.name}
+                    className="modal-main-img"
+                  />
+                  <span className="modal-category-badge">{selectedProduct.category}</span>
+                </div>
+                {imgs.length > 1 && (
+                  <div className="modal-thumbs">
+                    {imgs.map((src, i) => (
+                      <button
+                        key={i}
+                        className={`modal-thumb ${modalImgIndex === i ? 'active' : ''}`}
+                        onClick={() => setModalImgIndex(i)}
+                      >
+                        <img src={src} alt={`Vista ${i + 1}`} />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Info */}
+              <div className="modal-info">
+                <h2 className="modal-title">{selectedProduct.name}</h2>
+                {selectedProduct.description && (
+                  <p className="modal-desc">{selectedProduct.description}</p>
+                )}
+                <div className="modal-footer">
+                  <span className="modal-price">{formatARS(selectedProduct.price)}</span>
+                  <button
+                    className="modal-add-btn"
+                    onClick={() => addToCart(selectedProduct, true)}
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+                      <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                    </svg>
+                    Agregar al pedido
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Botones de acción flotantes (WhatsApp y Carrito) */}
       <div className="floating-actions">
