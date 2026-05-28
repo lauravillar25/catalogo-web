@@ -9,17 +9,108 @@ import './index.css';
 const GOOGLE_SHEETS_CSV_URL = "https://docs.google.com/spreadsheets/d/1S1Jc7uMgwrlOLCO3q0fMbdacxGeBR-N4R5QN431KFHk/export?format=csv"; 
 
 // Número de WhatsApp para recibir pedidos (incluir código de país)
-const WHATSAPP_NUMBER = "5491100000000";
+const WHATSAPP_NUMBER = "5493794685072";
 // ==========================================
 
 // Imágenes locales disponibles en /imagnes/
 // primary: imagen principal (-1), secondary: imagen hover (-2)
 const LOCAL_IMAGES = {
-  "Placa Blanco Gold":         { primary: "/imagnes/Placa Blanco Gold-1.jpeg",         secondary: "/imagnes/Placa Blanco Gold -2.jpeg" },
-  "Wall Panel Gris Curvo":     { primary: "/imagnes/Wall Panel Gris Curvo -1.jpeg",     secondary: "/imagnes/Wall Panel Gris Curvo -2.jpeg" },
-  "Wall Panel Madera y Negro": { primary: "/imagnes/Wall Panel Madera y Negro -1.jpeg", secondary: "/imagnes/Wall Panel Madera y Negro-2.jpeg" },
-  "Wall Panel Madera":         { primary: "/imagnes/Wall Panel Madera -1.jpeg",         secondary: "/imagnes/Wall Panel Madera -2.jpeg" },
-  "Wall Panel Negro":          { primary: "/imagnes/Wall Panel Negro -1.jpeg",          secondary: null },
+  "Placa Blanco Gold": { 
+    primary: "/imagenes/Placa Blanco Gold-1.jpg", 
+    secondary: "/imagenes/Placa Blanco Gold -2.jpg" 
+  },
+  "Wall Panel Gris Curvo": { 
+    primary: "/imagenes/Wall Panel Gris Curvo -1.jpg", 
+    secondary: "/imagenes/Wall Panel Gris Curvo -2.jpg" 
+  },
+  "Wall Panel Madera y Negro": { 
+    primary: "/imagenes/Wall Panel Madera y Negro -1.jpg", 
+    secondary: "/imagenes/Wall Panel Madera y Negro-2.jpg" 
+  },
+  "Wall Panel Madera": { 
+    primary: "/imagenes/Wall Panel Madera -1.jpg", 
+    secondary: "/imagenes/Wall Panel Madera -2.jpg" 
+  },
+  "Wall Panel Negro": { 
+    primary: "/imagenes/Wall Panel Negro -1.jpg", 
+    secondary: "/imagenes/Wall Panel Negro -2.jpg" 
+  },
+  "Pisos Mosaico Blanco Simil Marmol": {
+    primary: "/imagenes/Pisos Mosaico Blanco Simil Marmol -1.jpg",
+    secondary: null
+  },"Pisos Mosaico Negro Simil Marmol": {
+    primary: "/imagenes/Pisos Mosaico Negro Simil Marmol -1.jpg",
+    secondary: null
+  },
+  "Pisos Click Tabla Gris": {
+    primary: "/imagenes/Pisos click Tabla Gris -1.jpg",
+    secondary: "/imagenes/Pisos click Tabla Gris -2.jpg"
+  },
+  "Pisos Click Tabla Madera": {
+    primary: "/imagenes/Pisos Click Tabla Madera -1.jpg",
+    secondary: "/imagenes/Pisos Click Tabla Madera -2.jpg"
+  },
+  "Pisos Deck Gris": {
+    primary: "/imagenes/Pisos Deck Gris -1.jpg",
+    secondary: null
+  },
+  "Pisos Deck Madera": {
+    primary: "/imagenes/Pisos Deck Madera -1.jpg",
+    secondary: null
+  },"Pisos Autoadhesivo Madera": { 
+  primary: "/imagenes/Pisos Autoadhesivo Madera -1.jpg", 
+  secondary: "/imagenes/Pisos Autoadhesivo Madera -2.jpg" 
+},
+"Pisos Autoadhesivo Gris": { 
+  primary: "/imagenes/Pisos Autoadhesivo Gris -1.jpg", 
+  secondary: "/imagenes/Pisos Autoadhesivo Gris -2.jpg" 
+},
+  "Placa Autoadhesiva Cemento Brillante": {
+    primary: "/imagenes/Placa Autoadhesiva Cemento Brillante -1.jpg",
+    secondary: "/imagenes/Placa Autoadhesiva Cemento Brillante -2.jpg"
+  },
+  "Placa Autoadhesiva Marquina": {
+    primary: "/imagenes/Placa Autoadhesiva Marquina -1.jpg",
+    secondary: "/imagenes/Placa Autoadhesiva Marquina -2.jpg"
+  },
+  "Placa Autoadhesiva Statuario": {
+    primary: "/imagenes/Placa Autoadhesiva Statuario -1.jpg",
+    secondary: "/imagenes/Placa Autoadhesiva Statuario-2.jpg"
+  },
+  "Rollo Autoadhesivo Calacatta": {
+    primary: "/imagenes/Rollo Autoadhesivo Calacatta -1.jpg",
+    secondary: "/imagenes/Rollo Autoadhesivo Calacatta -2.jpg",
+    tertiary: "/imagenes/Rollo Autoadhesivo Calacatta -3.jpg",
+  },
+  "Rollo Autoadhesivo Marquina": {
+    primary: "/imagenes/Rollo Autoadhesivo Marquina -1.jpg",
+    secondary: "/imagenes/Rollo Autoadhesivo Marquina -2.jpg",
+    tertiary: "/imagenes/Rollo Autoadhesivo Marquina -3.jpg", 
+    quaternary: "/imagenes/Rollo Autoadhesivo Marquina -4.jpg"
+  },
+  "Rollo Simil Marmol Blanco": {
+    primary: "/imagenes/Rollo Simil Marmol Blanco -1.jpg",
+    secondary: "/imagenes/Rollo Simil Marmol Blanco -2.jpg",
+    tertiary: "/imagenes/Rollo Simil Marmol Blanco -3.jpg",
+    
+  }, 
+
+  "Rollo Vinilo Autoadhesivo Esmerilado": {
+    primary: "/imagenes/Rollo Vinilo Autoadhesivo Esmerilado -1.jpg",
+    secondary: "/imagenes/Rollo Vinilo Autoadhesivo Esmerilado -2.jpg",
+    tertiary: "/imagenes/Rollo Vinilo Autoadhesivo Esmerilado -3.jpg",
+    quaternary: "/imagenes/Rollo Vinilo Autoadhesivo Esmerilado -4.jpg"
+  },
+  "Wall Papel Autoadhesivo Blanco Simil Tela": {
+    primary: "/imagenes/Wall Papel Autoadhesivo Blanco Simil Tela -1.jpg",
+    secondary: "/imagenes/Wall Papel Autoadhesivo Blanco Simil Tela -2.jpg",
+    tertiary: "/imagenes/Wall Papel Autoadhesivo Blanco Simil Tela -3.jpg"
+  },
+  "Rollo Autoadhesivo Simil Madera" : { primary: "/imagenes/Rollo Autoadhesivo Simil Madera -1.jpg", secondary: "/imagenes/Rollo Autoadhesivo Simil Madera -2.jpg", tertiary: "/imagenes/Rollo Autoadhesivo Simil Madera -3.jpg" 
+
+  },  
+  "Rollo Autoadhesivo Simil Marmol Blanco" : { primary: "/imagenes/Rollo Autoadhesivo Simil Marmol Blanco -1.jpg", secondary: "/imagenes/Rollo Autoadhesivo Simil Marmol Blanco -2.jpg", tertiary: "/imagenes/Rollo Autoadhesivo Simil Marmol Blanco -3.jpg"
+    },
 };
 
 // Devuelve { primary, secondary } o null si no hay coincidencia.
@@ -192,19 +283,25 @@ function App() {
     return matchesCategory && matchesSearch;
   });
 
-  const handleCheckout = () => {
-    if (cart.length === 0) return;
-    
-    let message = "Hola! Quisiera realizar el siguiente pedido:%0A%0A";
-    cart.forEach(item => {
-      message += `- ${item.quantity}x ${item.name} (${formatARS(item.price)})%0A`;
-    });
-    if (totalPrice > 0) {
-      message += `%0ATotal: ${formatARS(totalPrice)}%0A`;
-    }
-    
-    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${message}`, "_blank");
-  };
+const handleCheckout = () => {
+  if (cart.length === 0) return;
+
+  // Creamos el mensaje
+  let message = "Hola! Quisiera realizar el siguiente pedido:%0A%0A";
+  cart.forEach(item => {
+    message += `- ${item.quantity}x ${item.name} (${formatARS(item.price)})%0A`;
+  });
+  
+  if (totalPrice > 0) {
+    message += `%0ATotal: ${formatARS(totalPrice)}%0A`;
+  }
+
+  // Usamos el formato wa.me que es el más directo y sin redirecciones extrañas
+  // El número ya está formateado correctamente: 5493794685072
+  const url = `https://wa.me/5493794685072?text=${message}`;
+  
+  window.open(url, "_blank");
+};
 
   return (
     <div className="app">
