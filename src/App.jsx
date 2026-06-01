@@ -307,16 +307,17 @@ const handleCheckout = () => {
     <div className="app">
       {/* Header Fijo */}
       <header className="header">
-        <div className="logo">PVC.ctes</div>
+        <div className="logo"><img src="/logo.jpg" alt="PVCCtes Logo" className="logo-img" /></div>
         <div className="header-actions">
-          <a href="#" className="social-icon-btn" aria-label="Instagram" target="_blank" rel="noopener noreferrer">
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <a href="https://www.instagram.com/pvcctes/" className="instagram-cta-btn header-cta" target="_blank" rel="noopener noreferrer">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
               <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
               <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
             </svg>
+            Seguinos
           </a>
-          <a href="#" className="social-icon-btn" aria-label="TikTok" target="_blank" rel="noopener noreferrer">
+          <a href="https://www.tiktok.com/@pvcctes" className="social-icon-btn" aria-label="TikTok" target="_blank" rel="noopener noreferrer">
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"></path>
             </svg>
@@ -436,18 +437,18 @@ const handleCheckout = () => {
       <footer className="footer">
         <div className="footer-content">
           <div className="footer-brand">
-            <span className="footer-logo">PVC.ctes</span>
+            <img src="/logo.jpg" alt="PVCCtes Logo" className="footer-logo-img" />
             <p className="footer-desc">Revestimientos y acabados de alta gama para proyectos residenciales y comerciales. Envíos desde Corrientes Capital.</p>
           </div>
           <div className="footer-socials">
-            <a href="#" className="footer-social-btn" aria-label="Instagram" target="_blank" rel="noopener noreferrer">
+            <a href="https://www.instagram.com/pvcctes/" className="footer-social-btn" aria-label="Instagram" target="_blank" rel="noopener noreferrer">
               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
                 <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
                 <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
               </svg>
             </a>
-            <a href="#" className="footer-social-btn" aria-label="TikTok" target="_blank" rel="noopener noreferrer">
+            <a href="https://www.tiktok.com/@pvcctes" className="footer-social-btn" aria-label="TikTok" target="_blank" rel="noopener noreferrer">
               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"></path>
               </svg>
