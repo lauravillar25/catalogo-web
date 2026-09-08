@@ -89,28 +89,63 @@ const LOCAL_IMAGES = {
     quaternary: "/imagenes/Rollo Autoadhesivo Marquina -4.jpg"
   },
   "Rollo Simil Marmol Blanco": {
-    primary: "/imagenes/Rollo Simil Marmol Blanco -1.jpg",
-    secondary: "/imagenes/Rollo Simil Marmol Blanco -2.jpg",
-    tertiary: "/imagenes/Rollo Simil Marmol Blanco -3.jpg",
-    
+    primary: "/imagenes/Rollo Autoadhesivo Simil Marmol Blanco -1.jpg",
+    secondary: "/imagenes/Rollo Autoadhesivo Simil Marmol Blanco -2.jpg",
+    tertiary: "/imagenes/Rollo Autoadhesivo Simil Marmol Blanco -3.jpg"
   }, 
 
   "Rollo Vinilo Autoadhesivo Esmerilado": {
     primary: "/imagenes/Rollo Vinilo Autoadhesivo Esmerilado -1.jpg",
     secondary: "/imagenes/Rollo Vinilo Autoadhesivo Esmerilado -2.jpg",
-    tertiary: "/imagenes/Rollo Vinilo Autoadhesivo Esmerilado -3.jpg",
-    quaternary: "/imagenes/Rollo Vinilo Autoadhesivo Esmerilado -4.jpg"
+    tertiary: "/imagenes/Rollo Vinilo Autoadhesivo Esmerilado -3.jpg"
+  },
+  "Wall Paper Autoadhesivo Blanco Simil Tela": {
+    primary: "/imagenes/Wall Paper Autoadhesivo Blanco Simil Tela -1.jpg",
+    secondary: "/imagenes/Wall Paper Autoadhesivo Blanco Simil Tela -2.jpg",
+    tertiary: "/imagenes/Wall Paper Autoadhesivo Blanco Simil Tela -3.jpg"
   },
   "Wall Papel Autoadhesivo Blanco Simil Tela": {
-    primary: "/imagenes/Wall Papel Autoadhesivo Blanco Simil Tela -1.jpg",
-    secondary: "/imagenes/Wall Papel Autoadhesivo Blanco Simil Tela -2.jpg",
-    tertiary: "/imagenes/Wall Papel Autoadhesivo Blanco Simil Tela -3.jpg"
+    primary: "/imagenes/Wall Paper Autoadhesivo Blanco Simil Tela -1.jpg",
+    secondary: "/imagenes/Wall Paper Autoadhesivo Blanco Simil Tela -2.jpg",
+    tertiary: "/imagenes/Wall Paper Autoadhesivo Blanco Simil Tela -3.jpg"
   },
   "Rollo Autoadhesivo Simil Madera" : { primary: "/imagenes/Rollo Autoadhesivo Simil Madera -1.jpg", secondary: "/imagenes/Rollo Autoadhesivo Simil Madera -2.jpg", tertiary: "/imagenes/Rollo Autoadhesivo Simil Madera -3.jpg" 
 
   },  
   "Rollo Autoadhesivo Simil Marmol Blanco" : { primary: "/imagenes/Rollo Autoadhesivo Simil Marmol Blanco -1.jpg", secondary: "/imagenes/Rollo Autoadhesivo Simil Marmol Blanco -2.jpg", tertiary: "/imagenes/Rollo Autoadhesivo Simil Marmol Blanco -3.jpg"
     },
+};
+
+const FALLBACK_IMG = "https://via.placeholder.com/400x400/1a1a2e/ffffff?text=Sin+Imagen";
+
+function formatDriveUrl(url) {
+  if (!url) return "";
+  let formatted = url.trim();
+  if (formatted.includes("drive.google.com/file/d/")) {
+    const match = formatted.match(/\/d\/(.+?)\//);
+    if (match && match[1]) {
+      return `https://lh3.googleusercontent.com/d/${match[1]}`;
+    }
+  } else if (formatted.includes("drive.google.com/open?id=")) {
+    const match = formatted.match(/id=(.+)/);
+    if (match && match[1]) {
+      const id = match[1].split('&')[0];
+      return `https://lh3.googleusercontent.com/d/${id}`;
+    }
+  } else if (formatted.includes("drive.google.com/uc?id=")) {
+    const match = formatted.match(/id=(.+)/);
+    if (match && match[1]) {
+      const id = match[1].split('&')[0];
+      return `https://lh3.googleusercontent.com/d/${id}`;
+    }
+  }
+  return formatted;
+}
+
+const handleImgError = (e) => {
+  if (e.target.src !== FALLBACK_IMG) {
+    e.target.src = FALLBACK_IMG;
+  }
 };
 
 // Devuelve { primary, secondary } o null si no hay coincidencia.
@@ -167,8 +202,10 @@ function App() {
   // Fetch Data from Google Sheets
   useEffect(() => {
     if (!GOOGLE_SHEETS_CSV_URL) {
-      setLoading(false);
-      setError("No has configurado la URL de Google Sheets aún. Por favor, lee las instrucciones (walkthrough) para conectar tu documento.");
+      setTimeout(() => {
+        setLoading(false);
+        setError("No has configurado la URL de Google Sheets aún. Por favor, lee las instrucciones (walkthrough) para conectar tu documento.");
+      }, 0);
       return;
     }
 
@@ -193,8 +230,27 @@ function App() {
             }
             
             let img = row.FotoURL || row["FOTO URL"] || row.Foto || row.foto || "";
+            img = formatDriveUrl(img);
+
             const categoryVal = row.Categoría || row.Categoria || row.CATEGORÍA || row.categoria || "";
             
+            // Detección de Stock desde la planilla
+            // Columnas soportadas: Stock, STOCK, stock, Sin Stock, SIN STOCK, sin stock, Estado, ESTADO, estado, Disponible, DISPONIBLE, disponible
+            const stockVal = (
+              row.Stock || row.STOCK || row.stock ||
+              row["Sin Stock"] || row["SIN STOCK"] || row["sin stock"] ||
+              row.Estado || row.ESTADO || row.estado ||
+              row.Disponible || row.DISPONIBLE || row.disponible ||
+              ""
+            ).toString().trim().toLowerCase();
+
+            let isOutOfStock = false;
+            if (stockVal) {
+              if (["no", "sin stock", "sinstock", "agotado", "0", "false", "falso", "sin"].includes(stockVal)) {
+                isOutOfStock = true;
+              }
+            }
+
             // Detección automática de categoría basado en el nombre y/o columna
             let category = "Otros";
             const nameLower = name.toLowerCase();
@@ -207,24 +263,11 @@ function App() {
               else if (nameLower.includes("rollo")) category = "Rollos";
             }
             
-            // Auto-convert Google Drive share links to direct image links
-            if (img.includes("drive.google.com/file/d/")) {
-              const match = img.match(/\/d\/(.+?)\//);
-              if (match && match[1]) {
-                img = `https://drive.google.com/uc?id=${match[1]}`;
-              }
-            } else if (img.includes("drive.google.com/open?id=")) {
-              const match = img.match(/id=(.+)/);
-              if (match && match[1]) {
-                img = `https://drive.google.com/uc?id=${match[1].split('&')[0]}`;
-              }
-            }
-            
             // Use local image or placeholder if image URL is invalid
             const localImgs = getLocalImage(name);
             const finalImg = (img && img.startsWith("http"))
               ? img
-              : (localImgs ? localImgs.primary : "https://via.placeholder.com/400x400/1a1a2e/ffffff?text=Sin+Imagen");
+              : (localImgs ? localImgs.primary : FALLBACK_IMG);
             const hoverImg = localImgs ? localImgs.secondary : null;
             
             return {
@@ -234,7 +277,8 @@ function App() {
               price: parseFloat(priceVal) || 0,
               image: finalImg,
               hoverImage: hoverImg,
-              category: category
+              category: category,
+              isOutOfStock: isOutOfStock
             };
           });
         setProducts(parsedProducts);
@@ -249,6 +293,7 @@ function App() {
 
   // Cart Functions
   const addToCart = (product, closeModal = false) => {
+    if (product.isOutOfStock) return;
     setCart(prev => {
       const existing = prev.find(item => item.id === product.id);
       if (existing) {
@@ -407,13 +452,17 @@ const handleCheckout = () => {
         {!loading && !error && filteredProducts.length > 0 && (
           <div className="grid">
             {filteredProducts.map(product => (
-              <div key={product.id} className="product-card" onClick={() => openModal(product)}>
+              <div key={product.id} className={`product-card ${product.isOutOfStock ? 'out-of-stock' : ''}`} onClick={() => openModal(product)}>
                 <div className="product-image-container">
-                  <img src={product.image} alt={product.name} className="product-image" />
+                  <img src={product.image} alt={product.name} className="product-image" onError={handleImgError} />
                   {product.hoverImage && (
-                    <img src={product.hoverImage} alt={`${product.name} - vista 2`} className="product-image product-image-hover" />
+                    <img src={product.hoverImage} alt={`${product.name} - vista 2`} className="product-image product-image-hover" onError={handleImgError} />
                   )}
-                  <span className="product-category-badge">{product.category}</span>
+                  {product.isOutOfStock ? (
+                    <span className="product-category-badge out-of-stock-badge">SIN STOCK</span>
+                  ) : (
+                    <span className="product-category-badge">{product.category}</span>
+                  )}
                   <div className="card-view-hint">Ver detalle</div>
                 </div>
                 <div className="product-content">
@@ -423,8 +472,12 @@ const handleCheckout = () => {
                   </p>
                   <div className="product-footer">
                     <span className="product-price">{formatARS(product.price)}</span>
-                    <button className="add-btn" onClick={(e) => { e.stopPropagation(); addToCart(product); }}>
-                      Agregar
+                    <button 
+                      className={`add-btn ${product.isOutOfStock ? 'disabled' : ''}`}
+                      disabled={product.isOutOfStock}
+                      onClick={(e) => { e.stopPropagation(); addToCart(product); }}
+                    >
+                      {product.isOutOfStock ? 'Sin stock' : 'Agregar'}
                     </button>
                   </div>
                 </div>
@@ -480,7 +533,7 @@ const handleCheckout = () => {
           ) : (
             cart.map(item => (
               <div key={item.id} className="cart-item">
-                <img src={item.image} alt={item.name} className="cart-item-img" />
+                <img src={item.image} alt={item.name} className="cart-item-img" onError={handleImgError} />
                 <div className="cart-item-details">
                   <div className="cart-item-title">{item.name}</div>
                   <div className="cart-item-price">{formatARS(item.price * item.quantity)}</div>
@@ -526,8 +579,13 @@ const handleCheckout = () => {
                     src={imgs[modalImgIndex]}
                     alt={selectedProduct.name}
                     className="modal-main-img"
+                    onError={handleImgError}
                   />
-                  <span className="modal-category-badge">{selectedProduct.category}</span>
+                  {selectedProduct.isOutOfStock ? (
+                    <span className="modal-category-badge out-of-stock-badge">SIN STOCK</span>
+                  ) : (
+                    <span className="modal-category-badge">{selectedProduct.category}</span>
+                  )}
                 </div>
                 {imgs.length > 1 && (
                   <div className="modal-thumbs">
@@ -537,7 +595,7 @@ const handleCheckout = () => {
                         className={`modal-thumb ${modalImgIndex === i ? 'active' : ''}`}
                         onClick={() => setModalImgIndex(i)}
                       >
-                        <img src={src} alt={`Vista ${i + 1}`} />
+                        <img src={src} alt={`Vista ${i + 1}`} onError={handleImgError} />
                       </button>
                     ))}
                   </div>
@@ -550,17 +608,23 @@ const handleCheckout = () => {
                 {selectedProduct.description && (
                   <p className="modal-desc">{selectedProduct.description}</p>
                 )}
+                {selectedProduct.isOutOfStock && (
+                  <div className="modal-stock-status out-of-stock-status">
+                    ⚠️ Este producto se encuentra actualmente sin stock disponible.
+                  </div>
+                )}
                 <div className="modal-footer">
                   <span className="modal-price">{formatARS(selectedProduct.price)}</span>
                   <button
-                    className="modal-add-btn"
+                    className={`modal-add-btn ${selectedProduct.isOutOfStock ? 'disabled' : ''}`}
+                    disabled={selectedProduct.isOutOfStock}
                     onClick={() => addToCart(selectedProduct, true)}
                   >
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                       <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
                       <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
                     </svg>
-                    Agregar al pedido
+                    {selectedProduct.isOutOfStock ? 'Sin stock' : 'Agregar al pedido'}
                   </button>
                 </div>
               </div>

@@ -388,6 +388,43 @@ button {
   transform: scale(1.05);
 }
 
+/* Out of Stock Styles */
+.product-card.out-of-stock {
+  opacity: 0.85;
+}
+
+.out-of-stock-badge {
+  background: rgba(239, 68, 68, 0.9) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.05em !important;
+  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.4);
+}
+
+.add-btn.disabled,
+.modal-add-btn.disabled {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: var(--text-muted) !important;
+  cursor: not-allowed !important;
+  transform: none !important;
+  box-shadow: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.05) !important;
+}
+
+.modal-stock-status {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.out-of-stock-status {
+  background: rgba(239, 68, 68, 0.12);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.25);
+}
+
 /* Cart Drawer */
 .cart-overlay {
   position: fixed;
